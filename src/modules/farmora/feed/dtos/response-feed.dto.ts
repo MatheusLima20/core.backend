@@ -1,10 +1,17 @@
+import { ResponseInventoryItemDTO } from "../../inventory/dtos/inventory-item-response.dto";
 import { FeedEntity } from "../entities/feed.entity";
 import { FeedItemEntity } from "../entities/feed-item.entity";
 
 export type ResponseFeedItemDTO = Pick<
     FeedItemEntity,
     "uid" | "inventoryItemUID" | "inclusionPercentage"
-> & { itemName?: string };
+> & { item: ResponseInventoryItemDTO };
+
+export interface FeedCompositionDTO {
+    totalInclusion: number;
+    crudeProtein: number;
+    proteinCalculationComplete: boolean;
+}
 
 export type ResponseFeedDTO = Pick<
     FeedEntity,
@@ -18,5 +25,12 @@ export type ResponseFeedDTO = Pick<
     | "createdAt"
     | "updatedAt"
 > & {
+    flockName: string;
     items: ResponseFeedItemDTO[];
-} & { flockName?: string };
+    composition: FeedCompositionDTO;
+};
+
+export type ResponseFeedItemSimpleDTO = Pick<
+    FeedItemEntity,
+    "uid" | "inventoryItemUID" | "inclusionPercentage"
+>;

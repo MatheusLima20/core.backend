@@ -1,8 +1,8 @@
 import { ResponseNutritionDTO } from "../dtos/response-nutrition.dto";
-import { NutritionProps } from "../entities/nutrition.props";
+import { NutritionEntity } from "../entities/nutrition.entity";
 
 export const NutritionMapper = {
-    toResponseDTO: (nutrition: NutritionProps): ResponseNutritionDTO => {
+    toResponseDTO: (nutrition: NutritionEntity): ResponseNutritionDTO => {
         return {
             uid: nutrition.uid,
 
@@ -11,8 +11,8 @@ export const NutritionMapper = {
             startWeek: nutrition.startWeek,
             endWeek: nutrition.endWeek,
 
-            minimumCrudeProtein: nutrition.minimumCrudeProtein,
-            maximumCrudeProtein: nutrition.maximumCrudeProtein,
+            minimumCrudeProtein: Number(nutrition.minimumCrudeProtein),
+            maximumCrudeProtein: Number(nutrition.maximumCrudeProtein),
 
             metabolizableEnergy: nutrition.metabolizableEnergy,
             crudeFiber: nutrition.crudeFiber,
@@ -29,7 +29,7 @@ export const NutritionMapper = {
         };
     },
 
-    toResponseDTOList: (nutritious: NutritionProps[]): ResponseNutritionDTO[] => {
+    toResponseDTOList: (nutritious: NutritionEntity[]): ResponseNutritionDTO[] => {
         return nutritious.map(NutritionMapper.toResponseDTO);
     },
 };

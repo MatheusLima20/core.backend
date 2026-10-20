@@ -9,7 +9,9 @@ import { isFailure } from "@/shared/result/result.guard";
 import { ResultMapper } from "@/shared/result/result.mapper";
 
 import { IFlockRepository } from "../../flock/repositories/flock-repository.interface";
+import { ResponseInventoryItemDTO } from "../../inventory/dtos/inventory-item-response.dto";
 import { InventoryItemNotFoundError } from "../../inventory/errors/inventory-item-not-found.error";
+import { InventoryItemMapper } from "../../inventory/mappers/inventory-item.mapper";
 import { CreateFeedDTO, CreateFeedResponseDTO } from "../dtos/create-feed.dto";
 import { FindFeedsDTO } from "../dtos/find-feeds.dto";
 import { ResponseFeedDTO } from "../dtos/response-feed.dto";
@@ -21,7 +23,9 @@ import { FeedItemNotFoundError } from "../errors/feed-item-not-found.error";
 import { FeedNotFoundError } from "../errors/feed-not-found.error";
 import { InvalidFeedCompositionError } from "../errors/invalid-feed-composition.error";
 import { FeedMapper } from "../mappers/feed.mapper";
+import { FeedItemMapper } from "../mappers/feed-item.mapper";
 import { IFeedRepository } from "../repositories/feed-repository.interface";
+import { FeedCompositionCalculator } from "../util/feed-composition-calculator";
 
 export class FeedUsecase {
     constructor(
@@ -38,17 +42,20 @@ export class FeedUsecase {
             return compositionValidation;
         }
 
-        const duplicatedItemsValidation = this.validateDuplicatedItems([], data.items);
-
-        if (isFailure(duplicatedItemsValidation)) {
-            return duplicatedItemsValidation;
-        }
-
         const created = await this.transactionManager.execute(async (transaction) => {
             const inventoryValidation = await this.validateInventoryItems(data.items, transaction);
 
             if (isFailure(inventoryValidation)) {
                 return inventoryValidation;
+            }
+
+            const duplicatedItemsValidation = await this.validateDuplicatedItems(
+                data.items,
+                transaction
+            );
+
+            if (isFailure(duplicatedItemsValidation)) {
+                return duplicatedItemsValidation;
             }
 
             const feed = new FeedEntity({
@@ -114,15 +121,9 @@ export class FeedUsecase {
                 updatedAt: new Date(),
             });
 
-            const items = requiredFeed.data.items.map(
-                (item) =>
-                    new FeedItemEntity({
-                        ...item,
-                        feedUID: feed.uid,
-                    })
-            );
+            let items: FeedItemEntity[];
 
-            if (data.items) {
+            if (data.items !== undefined) {
                 const inventoryValidation = await this.validateInventoryItems(
                     data.items,
                     transaction
@@ -132,34 +133,39 @@ export class FeedUsecase {
                     return inventoryValidation;
                 }
 
-                const duplicatedItemsValidation = this.validateDuplicatedItems(
-                    requiredFeed.data.items,
-                    data.items
+                const duplicatedItemsValidation = await this.validateDuplicatedItems(
+                    data.items,
+                    transaction
                 );
 
                 if (isFailure(duplicatedItemsValidation)) {
                     return duplicatedItemsValidation;
                 }
 
-                for (const item of data.items) {
-                    const index = items.findIndex((existingItem) => existingItem.uid === item.uid);
+                const existingItemsByInventoryUID = new Map(
+                    requiredFeed.data.items.map((item) => [item.inventoryItemUID, item])
+                );
 
-                    const feedItem = new FeedItemEntity({
-                        uid: item.uid,
+                items = data.items.map((item) => {
+                    const existingItem = existingItemsByInventoryUID.get(item.inventoryItemUID);
+
+                    return new FeedItemEntity({
+                        ...(existingItem ? { uid: existingItem.uid } : {}),
                         feedUID: feed.uid,
                         inventoryItemUID: item.inventoryItemUID,
                         inclusionPercentage: item.inclusionPercentage,
                     });
-
-                    if (index === -1) {
-                        items.push(feedItem);
-                    } else {
-                        items[index] = feedItem;
-                    }
-                }
+                });
+            } else {
+                items = requiredFeed.data.items.map(
+                    (item) =>
+                        new FeedItemEntity({
+                            ...item,
+                            feedUID: feed.uid,
+                        })
+                );
             }
 
-            // Valida sempre a composição final do Feed.
             const compositionValidation = this.validateComposition(items);
 
             if (isFailure(compositionValidation)) {
@@ -191,9 +197,9 @@ export class FeedUsecase {
 
         const { feed, items } = result.data;
 
-        const [flockResult, itemNamesResult] = await Promise.all([
+        const [flockResult, inventoryItemsResult] = await Promise.all([
             this.flockRepository.findByUID(this.context.user.platformUID, feed.flockUID),
-            this.findInventoryItemNames(items.map((item) => item.inventoryItemUID)),
+            this.findInventoryItems(items.map((item) => item.inventoryItemUID)),
         ]);
 
         if (isFailure(flockResult)) {
@@ -204,12 +210,22 @@ export class FeedUsecase {
             return ResultFactory.failure(new PersistenceError("Flock not found for feed."));
         }
 
-        if (isFailure(itemNamesResult)) {
-            return ResultFactory.failure(itemNamesResult.error);
+        if (isFailure(inventoryItemsResult)) {
+            return ResultFactory.failure(inventoryItemsResult.error);
         }
 
+        const responseItems = FeedItemMapper.toResponseDTOList(items, inventoryItemsResult.data);
+
+        const composition = FeedCompositionCalculator.calculate(responseItems);
+
         return ResultFactory.success(
-            FeedMapper.toResponseDTO(feed, items, flockResult.data.name, itemNamesResult.data)
+            FeedMapper.toResponseDTO(
+                feed,
+                items,
+                flockResult.data.name,
+                inventoryItemsResult.data,
+                composition
+            )
         );
     }
 
@@ -230,25 +246,37 @@ export class FeedUsecase {
             ),
         ];
 
-        const [flocksResult, itemNamesResult] = await Promise.all([
+        const [flocksResult, inventoryItemsResult] = await Promise.all([
             this.flockRepository.findByUIDs(this.context.user.platformUID, flockUIDs),
-            this.findInventoryItemNames(inventoryItemUIDs),
+            this.findInventoryItems(inventoryItemUIDs),
         ]);
 
         if (isFailure(flocksResult)) {
             return ResultFactory.failure(new PersistenceError("Failed to fetch flocks for feeds."));
         }
 
-        if (isFailure(itemNamesResult)) {
-            return ResultFactory.failure(itemNamesResult.error);
+        if (isFailure(inventoryItemsResult)) {
+            return ResultFactory.failure(inventoryItemsResult.error);
         }
+
+        const compositions = new Map(
+            pagination.data.map(({ feed, items }) => {
+                const responseItems = FeedItemMapper.toResponseDTOList(
+                    items,
+                    inventoryItemsResult.data
+                );
+
+                return [feed.uid, FeedCompositionCalculator.calculate(responseItems)];
+            })
+        );
 
         const flockNames = new Map(flocksResult.data.map((flock) => [flock.uid, flock.name]));
 
         const feeds = FeedMapper.toResponseDTOList(
             pagination.data,
             flockNames,
-            itemNamesResult.data
+            inventoryItemsResult.data,
+            compositions
         );
 
         return ResultFactory.success({
@@ -327,13 +355,16 @@ export class FeedUsecase {
     }
 
     private validateComposition(items: Array<{ inclusionPercentage: number }>): Result<void> {
-        const total = items.reduce((sum, item) => sum + item.inclusionPercentage, 0);
+        const total = items.reduce((sum, item) => sum + Number(item.inclusionPercentage), 0);
 
-        if (total > 100) {
+        const expected = 100;
+        const tolerance = 0.0001;
+
+        if (Math.abs(total - expected) > tolerance) {
             return ResultFactory.failure(
                 new InvalidFeedCompositionError({
                     total,
-                    expected: 100,
+                    expected,
                 })
             );
         }
@@ -369,37 +400,38 @@ export class FeedUsecase {
         return ResultFactory.success(undefined);
     }
 
-    private validateDuplicatedItems(
-        existingItems: Array<{
-            uid: string;
+    private async validateDuplicatedItems(
+        items: Array<{
             inventoryItemUID: string;
         }>,
-        newItems: Array<{
-            uid?: string;
-            inventoryItemUID: string;
-        }>
-    ): Result<void> {
-        const existingInventoryItems = new Map(
-            existingItems.map((item) => [item.inventoryItemUID, item.uid])
-        );
-
+        transaction: ITransactionContext
+    ): Promise<Result<void>> {
         const requestedInventoryItems = new Set<string>();
 
-        for (const item of newItems) {
-            const existingItemUID = existingInventoryItems.get(item.inventoryItemUID);
-
-            if (existingItemUID && existingItemUID !== item.uid) {
-                return ResultFactory.failure(
-                    new FeedItemAlreadyExistsError({
-                        inventoryItemUID: item.inventoryItemUID,
-                    })
-                );
-            }
-
+        for (const item of items) {
             if (requestedInventoryItems.has(item.inventoryItemUID)) {
+                const inventoryItem = await transaction.inventoryItemRepository.findByUID(
+                    this.context.user.platformUID,
+                    item.inventoryItemUID
+                );
+
+                if (isFailure(inventoryItem)) {
+                    return ResultFactory.failure(
+                        new PersistenceError("Failed to fetch inventory item.")
+                    );
+                }
+
+                if (!inventoryItem.data) {
+                    return ResultFactory.failure(
+                        new InventoryItemNotFoundError({
+                            uid: item.inventoryItemUID,
+                        })
+                    );
+                }
+
                 return ResultFactory.failure(
                     new FeedItemAlreadyExistsError({
-                        inventoryItemUID: item.inventoryItemUID,
+                        name: inventoryItem.data.name,
                     })
                 );
             }
@@ -410,17 +442,17 @@ export class FeedUsecase {
         return ResultFactory.success(undefined);
     }
 
-    private async findInventoryItemNames(
+    private async findInventoryItems(
         inventoryItemUIDs: string[]
-    ): Promise<Result<Map<string, string>>> {
+    ): Promise<Result<Map<string, ResponseInventoryItemDTO>>> {
         const uniqueUIDs = [...new Set(inventoryItemUIDs)];
 
         if (uniqueUIDs.length === 0) {
-            return ResultFactory.success(new Map<string, string>());
+            return ResultFactory.success(new Map<string, ResponseInventoryItemDTO>());
         }
 
         return this.transactionManager.execute(async (transaction) => {
-            const itemNames = new Map<string, string>();
+            const inventoryItems = new Map<string, ResponseInventoryItemDTO>();
 
             for (const inventoryItemUID of uniqueUIDs) {
                 const result = await transaction.inventoryItemRepository.findByUID(
@@ -442,10 +474,12 @@ export class FeedUsecase {
                     );
                 }
 
-                itemNames.set(result.data.uid, result.data.name);
+                const item = InventoryItemMapper.toResponseDTO(result.data);
+
+                inventoryItems.set(item.uid, item);
             }
 
-            return ResultFactory.success(itemNames);
+            return ResultFactory.success(inventoryItems);
         });
     }
 }

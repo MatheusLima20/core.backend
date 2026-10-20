@@ -12,10 +12,20 @@ export const InventoryItemMapper = {
             category: inventoryItem.category,
             unit: inventoryItem.unit,
             trackStock: inventoryItem.trackStock,
-            crudeProtein: inventoryItem.crudeProtein,
-            crudeFiber: inventoryItem.crudeFiber,
-            metabolizableEnergy: inventoryItem.metabolizableEnergy,
-            calcium: inventoryItem.calcium,
+            crudeProtein:
+                inventoryItem.crudeProtein == null
+                    ? inventoryItem.crudeProtein
+                    : Number(inventoryItem.crudeProtein),
+
+            metabolizableEnergy:
+                inventoryItem.metabolizableEnergy == null
+                    ? inventoryItem.metabolizableEnergy
+                    : Number(inventoryItem.metabolizableEnergy),
+
+            calcium:
+                inventoryItem.calcium == null
+                    ? inventoryItem.calcium
+                    : Number(inventoryItem.calcium),
             minimumStock: inventoryItem.minimumStock,
             description: inventoryItem.description,
             createdBy: inventoryItem.createdBy,

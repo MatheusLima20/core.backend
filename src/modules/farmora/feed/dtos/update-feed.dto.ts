@@ -1,5 +1,5 @@
 import { FeedEntity } from "../entities/feed.entity";
-import { ResponseFeedItemDTO } from "./response-feed.dto";
+import { ResponseFeedItemSimpleDTO } from "./response-feed.dto";
 
 export type UpdateFeedItemDTO = {
     uid?: string;
@@ -18,5 +18,5 @@ export type UpdateFeedResponseDTO = Pick<
     FeedEntity,
     "uid" | "name" | "platformUID" | "description" | "updatedBy" | "updatedAt"
 > & {
-    items: ResponseFeedItemDTO[];
+    items: ResponseFeedItemSimpleDTO[];
 };
