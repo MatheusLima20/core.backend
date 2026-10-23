@@ -41,6 +41,12 @@ export class TypeORMVaccinationRepository implements IVaccinationRepository {
             });
         }
 
+        if (filters?.status) {
+            query.andWhere("vaccination.status = :status", {
+                status: filters.status,
+            });
+        }
+
         if (filters?.itemUID) {
             query.andWhere("vaccination.itemUID = :itemUID", {
                 itemUID: filters.itemUID,

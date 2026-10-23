@@ -1,4 +1,5 @@
 import { VaccinationEntity } from "../entities/vaccination.entity";
+import { VaccinationStatus } from "../enums/vaccination.enum";
 
 export interface FindVaccinationsDTO {
     flockUID?: string;
@@ -6,6 +7,8 @@ export interface FindVaccinationsDTO {
     itemUID?: string;
 
     applicationDate?: Date;
+
+    status: VaccinationStatus;
 
     startDate?: Date;
     endDate?: Date;

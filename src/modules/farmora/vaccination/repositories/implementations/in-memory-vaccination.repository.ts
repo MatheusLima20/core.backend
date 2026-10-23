@@ -43,6 +43,12 @@ export class InMemoryVaccinationRepository implements IVaccinationRepository {
             );
         }
 
+        if (filters?.status) {
+            vaccinations = vaccinations.filter((vaccination) =>
+                StringUtil.equals(vaccination.status, filters.status!)
+            );
+        }
+
         if (filters?.applicationDate) {
             vaccinations = vaccinations.filter((vaccination) =>
                 DateUtil.isSameDay(vaccination.applicationDate, filters.applicationDate!)

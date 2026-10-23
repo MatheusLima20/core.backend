@@ -6,6 +6,7 @@ import { isFailure } from "@/shared/result/result.guard";
 import { CreateVaccinationDTO } from "../dtos/create-vaccination.dto";
 import { FindVaccinationsDTO } from "../dtos/find-vaccination.dto";
 import { UpdateVaccinationDTO } from "../dtos/update-vaccination.dto";
+import { VaccinationStatus } from "../enums/vaccination.enum";
 import { VaccinationUsecase } from "../usecases/vaccination.usecase";
 
 export class VaccinationController {
@@ -35,6 +36,8 @@ export class VaccinationController {
             flockUID: request.query.flockUID as string | undefined,
 
             itemUID: request.query.itemUID as string | undefined,
+
+            status: request.query.status as VaccinationStatus,
 
             applicationDate: request.query.applicationDate
                 ? new Date(request.query.applicationDate as string)
