@@ -12,10 +12,4 @@ export interface ILightProgramStageRepository {
     find(
         filters?: FindLightProgramStagesDTO
     ): Promise<Result<PaginationResult<LightProgramStageEntity>>>;
-
-    register(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>>;
-
-    update(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>>;
-
-    delete(uid: string): Promise<Result<void>>;
 }

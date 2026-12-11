@@ -9,7 +9,11 @@ import { LightProgramStageEntity } from "../../entities/light-program-stage.enti
 import { ILightProgramStageRepository } from "../light-program-stage-repository.interface";
 
 export class InMemoryLightProgramStageRepository implements ILightProgramStageRepository {
-    private stages: LightProgramStageEntity[] = [];
+    private stages: LightProgramStageEntity[];
+
+    constructor(stages: LightProgramStageEntity[] = []) {
+        this.stages = [...stages];
+    }
 
     async findByUID(uid: string): Promise<Result<LightProgramStageEntity | null>> {
         const stage = this.stages.find((stage) => StringUtil.equals(stage.uid, uid)) ?? null;
@@ -52,8 +56,8 @@ export class InMemoryLightProgramStageRepository implements ILightProgramStageRe
         if (filters?.orderBy) {
             stages = SortUtil.sort({
                 items: stages,
-                orderBy: filters.orderBy,
-                order: filters.order,
+                orderBy: filters?.orderBy ?? "dayStart",
+                order: filters?.order ?? "asc",
             });
         }
 
@@ -64,7 +68,6 @@ export class InMemoryLightProgramStageRepository implements ILightProgramStageRe
         const totalPages = Math.ceil(total / limit);
 
         const start = (page - 1) * limit;
-
         const paginatedStages = stages.slice(start, start + limit);
 
         return ResultFactory.success({
@@ -74,33 +77,5 @@ export class InMemoryLightProgramStageRepository implements ILightProgramStageRe
             total,
             totalPages,
         });
-    }
-
-    async register(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>> {
-        this.stages.push(stage);
-
-        return ResultFactory.success(stage);
-    }
-
-    async update(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>> {
-        const index = this.stages.findIndex((s) => StringUtil.equals(s.uid, stage.uid));
-
-        if (index === -1) {
-            return ResultFactory.success(stage);
-        }
-
-        this.stages[index] = stage;
-
-        return ResultFactory.success(stage);
-    }
-
-    async delete(uid: string): Promise<Result<void>> {
-        const index = this.stages.findIndex((stage) => StringUtil.equals(stage.uid, uid));
-
-        if (index !== -1) {
-            this.stages.splice(index, 1);
-        }
-
-        return ResultFactory.ok();
     }
 }

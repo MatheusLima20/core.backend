@@ -89,22 +89,4 @@ export class TypeORMLightProgramStageRepository implements ILightProgramStageRep
             totalPages: Math.ceil(total / limit),
         });
     }
-
-    async register(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>> {
-        const savedStage = await this.lightProgramStageRepository.save(stage);
-
-        return ResultFactory.success(savedStage);
-    }
-
-    async update(stage: LightProgramStageEntity): Promise<Result<LightProgramStageEntity>> {
-        const savedStage = await this.lightProgramStageRepository.save(stage);
-
-        return ResultFactory.success(savedStage);
-    }
-
-    async delete(uid: string): Promise<Result<void>> {
-        await this.lightProgramStageRepository.delete(uid);
-
-        return ResultFactory.ok();
-    }
 }
