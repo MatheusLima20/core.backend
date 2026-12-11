@@ -11,8 +11,6 @@ export type ResponseInventoryItemDTO = Pick<
     | "crudeFiber"
     | "metabolizableEnergy"
     | "calcium"
-    | "trackStock"
-    | "minimumStock"
     | "description"
     | "createdBy"
     | "updatedBy"

@@ -11,7 +11,6 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
-            trackStock: inventoryItem.trackStock,
             crudeProtein:
                 inventoryItem.crudeProtein == null
                     ? inventoryItem.crudeProtein
@@ -26,7 +25,6 @@ export const InventoryItemMapper = {
                 inventoryItem.calcium == null
                     ? inventoryItem.calcium
                     : Number(inventoryItem.calcium),
-            minimumStock: inventoryItem.minimumStock,
             description: inventoryItem.description,
             createdBy: inventoryItem.createdBy,
             updatedBy: inventoryItem.updatedBy,
@@ -46,8 +44,6 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
-            trackStock: inventoryItem.trackStock,
-            minimumStock: inventoryItem.minimumStock,
             description: inventoryItem.description,
             createdBy: inventoryItem.createdBy,
             createdAt: inventoryItem.createdAt,
@@ -60,8 +56,6 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
-            trackStock: inventoryItem.trackStock,
-            minimumStock: inventoryItem.minimumStock,
             description: inventoryItem.description,
             updatedBy: inventoryItem.updatedBy,
             updatedAt: inventoryItem.updatedAt,

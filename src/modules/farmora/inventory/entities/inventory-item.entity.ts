@@ -35,11 +35,6 @@ export class InventoryItemEntity extends BaseEntity implements InventoryItemProp
     category!: InventoryCategory;
 
     @Column({
-        type: "boolean",
-    })
-    trackStock!: boolean;
-
-    @Column({
         type: "enum",
         enum: InventoryUnit,
     })
@@ -76,14 +71,6 @@ export class InventoryItemEntity extends BaseEntity implements InventoryItemProp
         nullable: true,
     })
     calcium?: number;
-
-    @Column({
-        type: "decimal",
-        precision: 10,
-        scale: 2,
-        nullable: true,
-    })
-    minimumStock?: number;
 
     @Column({
         type: "text",
