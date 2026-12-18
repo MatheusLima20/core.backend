@@ -8,7 +8,7 @@ export interface FindVaccinationsDTO {
 
     applicationDate?: Date;
 
-    status: VaccinationStatus;
+    status?: VaccinationStatus;
 
     startDate?: Date;
     endDate?: Date;

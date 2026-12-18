@@ -57,7 +57,6 @@ describe("StockUsecase - findByUID", () => {
 
             quantity: dataStock1(itemUID).quantity,
 
-            minimumStock: dataStock1(itemUID).minimumStock,
 
             platformUID: user1.platformUID,
 
@@ -89,8 +88,6 @@ describe("StockUsecase - findByUID", () => {
                 itemUID,
 
                 quantity: dataStock1(itemUID).quantity,
-
-                minimumStock: dataStock1(itemUID).minimumStock,
 
                 platformUID: user1.platformUID,
 

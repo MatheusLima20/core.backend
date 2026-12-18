@@ -6,6 +6,8 @@ export const inventoryItem1: CreateInventoryItemDTO = {
     name: "Newcastle Vaccine",
     category: InventoryCategory.VACCINE,
     unit: InventoryUnit.DOSE,
+    trackStock: true,
+    minimumStock: 0,
     description: "Vaccination for Newcastle disease.",
 };
 
@@ -13,6 +15,8 @@ export const inventoryItem2: CreateInventoryItemDTO = {
     name: "Corn",
     category: InventoryCategory.FEED,
     unit: InventoryUnit.KG,
+    trackStock: true,
+    minimumStock: 0,
     description: "Corn used for feed formulation.",
 };
 
@@ -20,6 +24,8 @@ export const inventoryItem3: CreateInventoryItemDTO = {
     name: "Soybean Meal",
     category: InventoryCategory.FEED,
     unit: InventoryUnit.KG,
+    trackStock: true,
+    minimumStock: 0,
     description: "Protein source for poultry feed.",
 };
 
@@ -27,6 +33,8 @@ export const inventoryItem4: CreateInventoryItemDTO = {
     name: "Vitamin Supplement",
     category: InventoryCategory.MEDICINE,
     unit: InventoryUnit.LITER,
+    trackStock: true,
+    minimumStock: 0,
     description: "Vitamin supplementation.",
 };
 

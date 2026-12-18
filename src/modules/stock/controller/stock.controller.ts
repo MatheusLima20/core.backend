@@ -31,7 +31,7 @@ export class StockController {
 
     async find(request: Request, response: Response): Promise<Response> {
         const filters: FindStocksDTO = {
-            itemUID: request.query.productUID as string | undefined,
+            itemUID: (request.query.itemUID ?? request.query.productUID) as string | undefined,
 
             page: request.query.page ? Number(request.query.page) : undefined,
 
@@ -50,6 +50,11 @@ export class StockController {
     async findByUID(request: Request, response: Response): Promise<Response> {
         const result = await this.usecase.findByUID(request.params.uid);
 
+        return resultResponse(result, response);
+    }
+
+    async findAvailable(request: Request, response: Response): Promise<Response> {
+        const result = await this.usecase.findAvailable();
         return resultResponse(result, response);
     }
 

@@ -9,6 +9,10 @@ export interface VaccinationProps {
 
     itemUID: string;
 
+    protocolUID?: string;
+    ageDays?: number;
+    applicationRoute?: string;
+
     applicationDate: Date;
 
     status: VaccinationStatus;

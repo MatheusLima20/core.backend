@@ -4,6 +4,9 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
 export default [
+    {
+        ignores: ["build/**", "node_modules/**", "coverage/**"],
+    },
     js.configs.recommended,
     ...tseslint.configs.recommended,
 

@@ -1,6 +1,7 @@
 import { Repository } from "typeorm";
 
 import { PaginationResult } from "@/shared/pagination/pagination.result";
+import { PersistenceError } from "@/shared/errors/persistence.error";
 import { Result } from "@/shared/result";
 import { ResultFactory } from "@/shared/result/result.factory";
 
@@ -138,6 +139,18 @@ export class TypeORMVaccinationRepository implements IVaccinationRepository {
         const savedVaccination = await this.vaccinationRepository.save(vaccination);
 
         return ResultFactory.success(savedVaccination);
+    }
+
+    async registerMany(vaccinations: VaccinationEntity[]): Promise<Result<VaccinationEntity[]>> {
+        try {
+            return await this.vaccinationRepository.manager.transaction(async (manager) => {
+                const repository = manager.getRepository(VaccinationEntity);
+                const saved = await repository.save(vaccinations);
+                return ResultFactory.success(saved);
+            });
+        } catch {
+            return ResultFactory.failure(new PersistenceError("Failed to register vaccination schedule."));
+        }
     }
 
     async update(vaccination: VaccinationEntity): Promise<Result<VaccinationEntity>> {

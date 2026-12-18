@@ -34,6 +34,15 @@ export class VaccinationEntity extends BaseEntity implements VaccinationProps {
     })
     itemUID!: string;
 
+    @Column({ type: "varchar", length: 40, nullable: true })
+    protocolUID?: string;
+
+    @Column({ type: "integer", nullable: true })
+    ageDays?: number;
+
+    @Column({ type: "varchar", length: 100, nullable: true })
+    applicationRoute?: string;
+
     @Column({
         type: "date",
     })

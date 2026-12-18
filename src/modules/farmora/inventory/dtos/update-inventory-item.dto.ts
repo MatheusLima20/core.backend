@@ -7,6 +7,8 @@ export type UpdateInventoryItemDTO = Pick<InventoryItemEntity, "uid"> &
             | "name"
             | "category"
             | "unit"
+            | "trackStock"
+            | "minimumStock"
             | "description"
             | "crudeProtein"
             | "crudeFiber"
@@ -17,5 +19,17 @@ export type UpdateInventoryItemDTO = Pick<InventoryItemEntity, "uid"> &
 
 export type UpdateInventoryItemResponseDTO = Pick<
     InventoryItemEntity,
-    "uid" | "name" | "category" | "unit" | "description" | "updatedBy" | "updatedAt"
+    | "uid"
+    | "name"
+    | "category"
+    | "unit"
+    | "trackStock"
+    | "minimumStock"
+    | "crudeProtein"
+    | "crudeFiber"
+    | "metabolizableEnergy"
+    | "calcium"
+    | "description"
+    | "updatedBy"
+    | "updatedAt"
 >;

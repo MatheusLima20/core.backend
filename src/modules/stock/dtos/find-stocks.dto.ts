@@ -6,7 +6,7 @@ export interface FindStocksDTO {
     page?: number;
     limit?: number;
 
-    orderBy?: keyof Pick<StockEntity, "quantity" | "minimumStock" | "createdAt">;
+    orderBy?: keyof Pick<StockEntity, "quantity" | "createdAt">;
 
     order?: "asc" | "desc";
 }

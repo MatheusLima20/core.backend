@@ -41,7 +41,9 @@ export class TestBuilder {
                 makeStockUsecase(
                     user,
                     this.testContext.stockRepository,
-                    this.testContext.productRepository
+                    this.testContext.productRepository,
+                    this.testContext.inventoryItemRepository,
+                    this.testContext.platformRepository
                 ).usecase
         );
 

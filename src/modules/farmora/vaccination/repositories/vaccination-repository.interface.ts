@@ -24,6 +24,8 @@ export interface IVaccinationRepository {
 
     register(vaccination: VaccinationEntity): Promise<Result<VaccinationEntity>>;
 
+    registerMany(vaccinations: VaccinationEntity[]): Promise<Result<VaccinationEntity[]>>;
+
     update(vaccination: VaccinationEntity): Promise<Result<VaccinationEntity>>;
 
     delete(uid: string): Promise<Result<void>>;

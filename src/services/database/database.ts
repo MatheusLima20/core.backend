@@ -3,6 +3,8 @@ import "reflect-metadata";
 import dotenv from "dotenv";
 import { DataSource, DataSourceOptions } from "typeorm";
 
+import { StockMovementEntity } from "@/modules/stock/movement/stock-movement.entity";
+
 import { IDatabase } from "./interface/database.interface";
 
 dotenv.config();
@@ -29,7 +31,7 @@ const config: DataSourceOptions = {
     synchronize: false,
     logging: false,
 
-    entities: [getEnv("PATH_ENTITY")],
+    entities: [getEnv("PATH_ENTITY"), StockMovementEntity],
     migrations: [getEnv("PATH_MIGRATION")],
     subscribers: [getEnv("PATH_SUBSCRIBER")],
 };

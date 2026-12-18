@@ -133,6 +133,11 @@ export class InMemoryVaccinationRepository implements IVaccinationRepository {
         return ResultFactory.success(vaccination);
     }
 
+    async registerMany(vaccinations: VaccinationEntity[]): Promise<Result<VaccinationEntity[]>> {
+        this.vaccinations.push(...vaccinations);
+        return ResultFactory.success(vaccinations);
+    }
+
     async update(vaccination: VaccinationEntity): Promise<Result<VaccinationEntity>> {
         const index = this.vaccinations.findIndex((item) =>
             StringUtil.equals(item.uid, vaccination.uid)

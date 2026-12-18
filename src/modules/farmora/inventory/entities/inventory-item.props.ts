@@ -12,6 +12,10 @@ export interface InventoryItemProps {
 
     unit: InventoryUnit;
 
+    trackStock: boolean;
+
+    minimumStock: number;
+
     crudeProtein?: number;
 
     metabolizableEnergy?: number;

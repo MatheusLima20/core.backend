@@ -13,6 +13,11 @@ const authMiddleware = new AuthMiddleware(tokenProvider);
 
 router.use(authMiddleware.handle.bind(authMiddleware));
 
+router.post("/generate", async (request, response) => {
+    const controller = makeVaccinationController(request.auth);
+    await controller.generate(request, response);
+});
+
 router.post("/create", async (request, response) => {
     const controller = makeVaccinationController(request.auth);
 

@@ -49,7 +49,6 @@ describe("StockUsecase - update", () => {
         const data: UpdateStockDTO = {
             uid: stock.uid,
             quantity: 300,
-            minimumStock: 50,
         };
 
         const updated = expectSuccess(await usecaseUser1.update(data));
@@ -58,7 +57,7 @@ describe("StockUsecase - update", () => {
             uid: stock.uid,
             itemUID: product1UID,
             quantity: data.quantity,
-            minimumStock: data.minimumStock,
+
             updatedAt: updated.updatedAt,
             updatedBy: user1.uid,
         });
@@ -69,7 +68,7 @@ describe("StockUsecase - update", () => {
             uid: updated.uid,
             itemUID: product1UID,
             quantity: updated.quantity,
-            minimumStock: updated.minimumStock,
+
             updatedAt: updated.updatedAt,
             updatedBy: user1.uid,
         });
@@ -88,7 +87,6 @@ describe("StockUsecase - update", () => {
         );
 
         expect(updated.quantity).toBe(250);
-        expect(updated.minimumStock).toBe(dataStock1(product1UID).minimumStock);
         expect(updated.itemUID).toBe(product1UID);
     });
 
@@ -98,11 +96,9 @@ describe("StockUsecase - update", () => {
         const updated = expectSuccess(
             await usecaseUser1.update({
                 uid: stock.uid,
-                minimumStock: 40,
             })
         );
 
-        expect(updated.minimumStock).toBe(40);
         expect(updated.quantity).toBe(dataStock1(product1UID).quantity);
         expect(updated.itemUID).toBe(product1UID);
     });
@@ -118,19 +114,6 @@ describe("StockUsecase - update", () => {
         );
 
         expect(updated.quantity).toBe(0);
-    });
-
-    test("Should update minimum stock to zero", async () => {
-        const stock = await setupStock(usecaseUser1, dataStock1(product1UID));
-
-        const updated = expectSuccess(
-            await usecaseUser1.update({
-                uid: stock.uid,
-                minimumStock: 0,
-            })
-        );
-
-        expect(updated.minimumStock).toBe(0);
     });
 
     test("Should not update an inexistent stock", async () => {

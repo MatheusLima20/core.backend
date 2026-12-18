@@ -8,9 +8,16 @@ import { FindVaccinationsDTO } from "../dtos/find-vaccination.dto";
 import { UpdateVaccinationDTO } from "../dtos/update-vaccination.dto";
 import { VaccinationStatus } from "../enums/vaccination.enum";
 import { VaccinationUsecase } from "../usecases/vaccination.usecase";
+import { GenerateVaccinationsUsecase } from "../usecases/generate-vaccinations.usecase";
 
 export class VaccinationController {
-    constructor(private readonly usecase: VaccinationUsecase) {}
+    constructor(private readonly usecase: VaccinationUsecase, private readonly generator?: GenerateVaccinationsUsecase) {}
+
+    async generate(request: Request, response: Response): Promise<Response> {
+        if (!this.generator) return response.status(501).send();
+        const result = await this.generator.execute(request.body);
+        return resultResponse(result, response);
+    }
 
     async create(request: Request, response: Response): Promise<Response> {
         const data: CreateVaccinationDTO = request.body;

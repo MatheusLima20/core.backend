@@ -11,6 +11,8 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
+            trackStock: inventoryItem.trackStock,
+            minimumStock: Number(inventoryItem.minimumStock),
             crudeProtein:
                 inventoryItem.crudeProtein == null
                     ? inventoryItem.crudeProtein
@@ -25,6 +27,10 @@ export const InventoryItemMapper = {
                 inventoryItem.calcium == null
                     ? inventoryItem.calcium
                     : Number(inventoryItem.calcium),
+            crudeFiber:
+                inventoryItem.crudeFiber == null
+                    ? inventoryItem.crudeFiber
+                    : Number(inventoryItem.crudeFiber),
             description: inventoryItem.description,
             createdBy: inventoryItem.createdBy,
             updatedBy: inventoryItem.updatedBy,
@@ -44,6 +50,8 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
+            trackStock: inventoryItem.trackStock,
+            minimumStock: Number(inventoryItem.minimumStock),
             description: inventoryItem.description,
             createdBy: inventoryItem.createdBy,
             createdAt: inventoryItem.createdAt,
@@ -56,9 +64,27 @@ export const InventoryItemMapper = {
             name: inventoryItem.name,
             category: inventoryItem.category,
             unit: inventoryItem.unit,
+            trackStock: inventoryItem.trackStock,
+            minimumStock: Number(inventoryItem.minimumStock),
             description: inventoryItem.description,
             updatedBy: inventoryItem.updatedBy,
             updatedAt: inventoryItem.updatedAt,
+            crudeProtein:
+                inventoryItem.crudeProtein == null
+                    ? inventoryItem.crudeProtein
+                    : Number(inventoryItem.crudeProtein),
+            crudeFiber:
+                inventoryItem.crudeFiber == null
+                    ? inventoryItem.crudeFiber
+                    : Number(inventoryItem.crudeFiber),
+            metabolizableEnergy:
+                inventoryItem.metabolizableEnergy == null
+                    ? inventoryItem.metabolizableEnergy
+                    : Number(inventoryItem.metabolizableEnergy),
+            calcium:
+                inventoryItem.calcium == null
+                    ? inventoryItem.calcium
+                    : Number(inventoryItem.calcium),
         };
     },
 };

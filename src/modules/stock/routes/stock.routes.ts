@@ -37,6 +37,12 @@ router.get("/find", async (request, response) => {
     await controller.find(request, response);
 });
 
+router.get("/available", async (request, response) => {
+    const controller = makeStockController(request.auth);
+
+    await controller.findAvailable(request, response);
+});
+
 router.delete("/delete/:uid", async (request, response) => {
     const controller = makeStockController(request.auth);
 

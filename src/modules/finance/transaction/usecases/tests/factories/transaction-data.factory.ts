@@ -1,6 +1,6 @@
+import { TransactionType } from "../../../../transaction-category/enums/transaction.type";
 import { CreateTransactionDTO } from "../../../dtos/create-transaction.dto";
 import { TransactionSourceType } from "../../../enums/transaction-source.type";
-import { TransactionType } from "../../../../transaction-category/enums/transaction.type";
 
 function today(): Date {
     return new Date();

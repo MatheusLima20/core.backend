@@ -6,7 +6,6 @@ export type StockResponseDTO = Pick<
     | "platformUID"
     | "itemUID"
     | "quantity"
-    | "minimumStock"
     | "createdBy"
     | "updatedBy"
     | "createdAt"

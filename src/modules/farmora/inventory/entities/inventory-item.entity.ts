@@ -41,6 +41,20 @@ export class InventoryItemEntity extends BaseEntity implements InventoryItemProp
     unit!: InventoryUnit;
 
     @Column({
+        type: "boolean",
+        default: true,
+    })
+    trackStock!: boolean;
+
+    @Column({
+        type: "decimal",
+        precision: 12,
+        scale: 3,
+        default: 0,
+    })
+    minimumStock!: number;
+
+    @Column({
         type: "decimal",
         precision: 5,
         scale: 2,

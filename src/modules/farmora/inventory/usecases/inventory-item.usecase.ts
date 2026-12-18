@@ -29,6 +29,15 @@ export class InventoryItemUsecase {
     ) {}
 
     async create(data: CreateInventoryItemDTO): Promise<Result<CreateInventoryItemResponseDTO>> {
+        if (
+            data.minimumStock !== undefined &&
+            (!Number.isFinite(Number(data.minimumStock)) || Number(data.minimumStock) < 0)
+        ) {
+            return ResultFactory.failure(
+                new PersistenceError("Minimum stock cannot be negative.")
+            );
+        }
+
         const duplicated = await this.inventoryItemRepository.exists(
             this.context.user.platformUID,
             {
@@ -54,6 +63,8 @@ export class InventoryItemUsecase {
 
         const inventoryItem = new InventoryItemEntity({
             platformUID: this.context.user.platformUID,
+            trackStock: data.trackStock ?? true,
+            minimumStock: data.minimumStock ?? 0,
 
             createdBy: this.context.user.uid,
             updatedBy: undefined,
@@ -112,6 +123,15 @@ export class InventoryItemUsecase {
     }
 
     async update(data: UpdateInventoryItemDTO): Promise<Result<UpdateInventoryItemResponseDTO>> {
+        if (
+            data.minimumStock !== undefined &&
+            (!Number.isFinite(Number(data.minimumStock)) || Number(data.minimumStock) < 0)
+        ) {
+            return ResultFactory.failure(
+                new PersistenceError("Minimum stock cannot be negative.")
+            );
+        }
+
         const existing = await this.findByUID(data.uid);
 
         if (isFailure(existing)) {

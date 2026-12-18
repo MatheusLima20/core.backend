@@ -11,9 +11,11 @@ export type CreateInventoryItemDTO = Pick<
     | "calcium"
     | "description"
 > &
-    Partial<Pick<InventoryItemEntity, "createdAt">>;
+    Partial<Pick<InventoryItemEntity, "createdAt" | "trackStock" | "minimumStock">>;
 
 export type CreateInventoryItemResponseDTO = Pick<
     InventoryItemEntity,
     "uid" | "platformUID" | "name" | "category" | "unit" | "description" | "createdBy" | "createdAt"
+    | "trackStock"
+    | "minimumStock"
 >;

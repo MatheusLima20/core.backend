@@ -1,4 +1,6 @@
 import { IContentRepository } from "@/modules/content/repositories/content-repository.interface";
+import { InventoryCategory } from "@/modules/farmora/inventory/enums/inventory-category.enum";
+import { InventoryUnit } from "@/modules/farmora/inventory/enums/inventory-unit.enum";
 import { ProductNotFoundError } from "@/modules/product/errors/product-not-found.error";
 import { IProductRepository } from "@/modules/product/repositories/product-repository.interface";
 import { PaginationResult } from "@/shared/pagination/pagination.result";
@@ -8,7 +10,8 @@ import { isFailure } from "@/shared/result/result.guard";
 
 import { FindStocksDTO } from "../../dtos/find-stocks.dto";
 import { StockEntity } from "../../entities/stock.entity";
-import { StockWithProduct } from "../../types/stock-with-product";
+import { StockReferenceType } from "../../enums/stock-reference-type.enum";
+import { StockWithItem } from "../../types/stock-with-item";
 import { IStockRepository } from "../stock-repository.interface";
 
 export class InMemoryStockRepository implements IStockRepository {
@@ -30,7 +33,7 @@ export class InMemoryStockRepository implements IStockRepository {
     async find(
         filters?: FindStocksDTO,
         platformUID?: string
-    ): Promise<Result<PaginationResult<StockWithProduct>>> {
+    ): Promise<Result<PaginationResult<StockWithItem>>> {
         let stocks = [...this.stocks];
 
         if (platformUID) {
@@ -68,7 +71,7 @@ export class InMemoryStockRepository implements IStockRepository {
 
         const paginatedStocks = stocks.slice(start, start + limit);
 
-        const data: StockWithProduct[] = [];
+        const data: StockWithItem[] = [];
 
         for (const stock of paginatedStocks) {
             const productResult = await this.productRepository.findByUID(
@@ -88,32 +91,17 @@ export class InMemoryStockRepository implements IStockRepository {
                 );
             }
 
-            let content: StockWithProduct["product"]["content"] = null;
-
-            if (productResult.data.contentUID) {
-                const contentResult = await this.contentRepository.findByUID(
-                    productResult.data.contentUID,
-                    stock.platformUID
-                );
-
-                if (isFailure(contentResult)) {
-                    return ResultFactory.failure(contentResult.error);
-                }
-
-                if (contentResult.data) {
-                    content = {
-                        url: contentResult.data.url,
-                    };
-                }
-            }
-
             data.push({
                 stock,
-                product: {
+                referenceType: StockReferenceType.PRODUCT,
+                item: {
+                    uid: productResult.data.uid,
                     name: productResult.data.name,
-                    description: productResult.data.description ?? null,
-                    price: productResult.data.price,
-                    content,
+                    description: productResult.data.description ?? undefined,
+                    category: InventoryCategory.OTHER,
+                    unit: InventoryUnit.UNIT,
+                    minimumStock: 0,
+                    trackStock: true,
                 },
             });
         }

@@ -4,6 +4,7 @@ import { seedBreed } from "./breed.seeds";
 import { seedLightProgramStage } from "./light-program-stage.seeds";
 import { seedNutrition } from "./nutrition.seeds";
 import { seedWeightStandard } from "./weight-standard.seeds";
+import { seedVaccinationProtocol } from "./vaccination-protocol.seeds";
 
 async function runSeeds(): Promise<void> {
     try {
@@ -16,6 +17,8 @@ async function runSeeds(): Promise<void> {
         await seedBreed(dataSource);
 
         await seedLightProgramStage(dataSource);
+
+        await seedVaccinationProtocol(dataSource);
 
         console.log("Seeds executed successfully.");
     } catch (error) {

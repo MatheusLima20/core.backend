@@ -9,6 +9,9 @@ import { VaccinationController } from "../controllers/vaccination.controller";
 import { VaccinationEntity } from "../entities/vaccination.entity";
 import { TypeORMVaccinationRepository } from "../repositories/implementations/type-orm-vaccination.repository";
 import { VaccinationUsecase } from "../usecases/vaccination.usecase";
+import { GenerateVaccinationsUsecase } from "../usecases/generate-vaccinations.usecase";
+import { VaccinationProtocolEntity } from "../entities/vaccination-protocol.entity";
+import { TypeORMVaccinationProtocolRepository } from "../repositories/implementations/typeorm-vaccination-protocol.repository";
 
 export function makeVaccinationController(context: RequestContext) {
     const vaccinationRepository = new TypeORMVaccinationRepository(
@@ -28,5 +31,13 @@ export function makeVaccinationController(context: RequestContext) {
         inventoryItemRepository
     );
 
-    return new VaccinationController(usecase);
+    const generator = new GenerateVaccinationsUsecase(
+        context,
+        vaccinationRepository,
+        flockRepository,
+        inventoryItemRepository,
+        new TypeORMVaccinationProtocolRepository(dataSource.getRepository(VaccinationProtocolEntity))
+    );
+
+    return new VaccinationController(usecase, generator);
 }

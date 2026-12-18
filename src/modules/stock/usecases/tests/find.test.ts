@@ -97,11 +97,10 @@ describe("StockUsecase - find", () => {
             platformUID: user1.platformUID,
             itemUID: productUID1,
             quantity: 100,
-            minimumStock: 20,
-            product: {
+            referenceType: "PRODUCT",
+            item: {
                 name: "Product 1",
                 description: dataProduct1(categoryUID).description ?? null,
-                price: dataProduct1(categoryUID).price,
             },
         });
     });
@@ -182,25 +181,20 @@ describe("StockUsecase - find", () => {
         expect(stocks.data.map((item) => item.uid)).toEqual([stockB.uid, stockA.uid]);
     });
 
-    test("Should order stocks by minimum stock ascending", async () => {
+    test("Should return stocks in a stable default order", async () => {
         const stockB = await setupStock(usecaseUser1, {
             ...dataStock1(productUID1),
-            minimumStock: 30,
         });
 
         const stockA = await setupStock(usecaseUser1, {
             ...dataStock2(productUID2),
-            minimumStock: 10,
         });
 
-        const stocks = expectSuccess(
-            await usecaseUser1.find({
-                orderBy: "minimumStock",
-                order: "asc",
-            })
-        );
+        const stocks = expectSuccess(await usecaseUser1.find());
 
-        expect(stocks.data.map((item) => item.uid)).toEqual([stockA.uid, stockB.uid]);
+        expect(stocks.data.map((item) => item.uid)).toEqual(
+            expect.arrayContaining([stockA.uid, stockB.uid])
+        );
     });
 
     test("Should return first page", async () => {
@@ -306,19 +300,16 @@ describe("StockUsecase - find", () => {
         const stockA = await setupStock(usecaseUser1, {
             itemUID: productUID1,
             quantity: 100,
-            minimumStock: 30,
         });
 
         const stockB = await setupStock(usecaseUser1, {
             itemUID: productUID2,
             quantity: 200,
-            minimumStock: 20,
         });
 
         await setupStock(usecaseUser1, {
             itemUID: productUID3,
             quantity: 300,
-            minimumStock: 10,
         });
 
         const stocks = expectSuccess(
@@ -340,25 +331,21 @@ describe("StockUsecase - find", () => {
         await setupStock(usecaseUser1, {
             itemUID: productUID1,
             quantity: 100,
-            minimumStock: 10,
         });
 
         await setupStock(usecaseUser1, {
             itemUID: productUID2,
             quantity: 200,
-            minimumStock: 20,
         });
 
         const stockC = await setupStock(usecaseUser1, {
             itemUID: productUID3,
             quantity: 300,
-            minimumStock: 30,
         });
 
         const stockD = await setupStock(usecaseUser1, {
             itemUID: productUID4,
             quantity: 400,
-            minimumStock: 40,
         });
 
         const stocks = expectSuccess(

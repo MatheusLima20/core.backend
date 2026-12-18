@@ -67,8 +67,6 @@ describe("StockUsecase - create", () => {
         expect(stock).toMatchObject({
             itemUID: product1UID,
             quantity: dataStock1(product1UID).quantity,
-            minimumStock: dataStock1(product1UID).minimumStock,
-
             uid: expect.any(String),
 
             createdAt: expect.any(Date),
@@ -85,8 +83,6 @@ describe("StockUsecase - create", () => {
         expect(stock1).toMatchObject({
             itemUID: product1UID,
             quantity: dataStock1(product1UID).quantity,
-            minimumStock: dataStock1(product1UID).minimumStock,
-
             uid: expect.any(String),
 
             createdAt: expect.any(Date),
@@ -97,8 +93,6 @@ describe("StockUsecase - create", () => {
         expect(stock2).toMatchObject({
             itemUID: product2UID,
             quantity: dataStock2(product2UID).quantity,
-            minimumStock: dataStock2(product2UID).minimumStock,
-
             uid: expect.any(String),
 
             createdAt: expect.any(Date),
@@ -141,15 +135,6 @@ describe("StockUsecase - create", () => {
         });
 
         expect(stock.quantity).toBe(0);
-    });
-
-    test("Should register stock with zero minimum stock", async () => {
-        const stock = await setupStock(usecaseUser1, {
-            ...dataStock1(product1UID),
-            minimumStock: 0,
-        });
-
-        expect(stock.minimumStock).toBe(0);
     });
 
     test("Should not register stock for non-existent product", async () => {

@@ -7,6 +7,8 @@ export type ResponseInventoryItemDTO = Pick<
     | "name"
     | "category"
     | "unit"
+    | "trackStock"
+    | "minimumStock"
     | "crudeProtein"
     | "crudeFiber"
     | "metabolizableEnergy"

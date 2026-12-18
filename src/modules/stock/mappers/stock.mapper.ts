@@ -3,7 +3,15 @@ import { StockListResponseDTO } from "../dtos/stock-list-response.dto";
 import { StockResponseDTO } from "../dtos/stock-response.dto";
 import { UpdateStockResponseDTO } from "../dtos/update-stock.dto";
 import { StockEntity } from "../entities/stock.entity";
-import { StockWithProduct } from "../types/stock-with-product";
+import { StockWithItem } from "../types/stock-with-item";
+
+export type StockStatus = "NORMAL" | "LOW" | "OUT_OF_STOCK";
+
+export function stockStatus(quantity: number, minimumStock: number): StockStatus {
+    if (quantity <= 0) return "OUT_OF_STOCK";
+    if (quantity <= minimumStock) return "LOW";
+    return "NORMAL";
+}
 
 export const StockMapper = {
     toResponseDTO: (stock: StockEntity): StockResponseDTO => ({
@@ -11,40 +19,45 @@ export const StockMapper = {
         platformUID: stock.platformUID,
         itemUID: stock.itemUID,
         quantity: stock.quantity,
-        minimumStock: stock.minimumStock,
         createdAt: stock.createdAt,
         updatedAt: stock.updatedAt,
         createdBy: stock.createdBy,
         updatedBy: stock.updatedBy,
     }),
 
-    toResponseDTOList: (stocks: StockEntity[]): StockResponseDTO[] =>
-        stocks.map(StockMapper.toResponseDTO),
+    toListResponseDTO: ({ stock, item, referenceType }: StockWithItem): StockListResponseDTO => {
+        if (!item || !referenceType) {
+            throw new Error("Cannot map unresolved stock reference.");
+        }
+        const minimumStock = item ? Number(item.minimumStock) : 0;
+        const quantity = Number(stock.quantity);
 
-    toListResponseDTO: ({ stock, product }: StockWithProduct): StockListResponseDTO => ({
-        uid: stock.uid,
-        platformUID: stock.platformUID,
-        itemUID: stock.itemUID,
-        quantity: stock.quantity,
-        minimumStock: stock.minimumStock,
-        createdAt: stock.createdAt,
-        updatedAt: stock.updatedAt,
-        createdBy: stock.createdBy,
-        updatedBy: stock.updatedBy,
-
-        product: {
-            name: product.name,
-            description: product.description,
-            price: product.price,
-            content: product.content,
-        },
-    }),
+        return {
+            uid: stock.uid,
+            platformUID: stock.platformUID,
+            itemUID: stock.itemUID,
+            quantity,
+            createdAt: stock.createdAt,
+            updatedAt: stock.updatedAt,
+            createdBy: stock.createdBy,
+            updatedBy: stock.updatedBy,
+            item: {
+                uid: item.uid,
+                name: item.name,
+                description: item.description,
+                category: item.category,
+                unit: item.unit,
+                minimumStock,
+            },
+            referenceType,
+            status: stockStatus(quantity, minimumStock),
+        };
+    },
 
     toCreatedResponseDTO: (stock: StockEntity): CreateStockResponseDTO => ({
         uid: stock.uid,
         itemUID: stock.itemUID,
         quantity: stock.quantity,
-        minimumStock: stock.minimumStock,
         createdAt: stock.createdAt,
         createdBy: stock.createdBy,
     }),
@@ -53,7 +66,6 @@ export const StockMapper = {
         uid: stock.uid,
         itemUID: stock.itemUID,
         quantity: stock.quantity,
-        minimumStock: stock.minimumStock,
         updatedAt: stock.updatedAt,
         updatedBy: stock.updatedBy,
     }),
