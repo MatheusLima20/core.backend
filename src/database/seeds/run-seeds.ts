@@ -1,6 +1,7 @@
 import { dataSource } from "@/services/database/database";
 
 import { seedBreed } from "./breed.seeds";
+import { seedLightProgramStage } from "./light-program-stage.seeds";
 import { seedNutrition } from "./nutrition.seeds";
 import { seedWeightStandard } from "./weight-standard.seeds";
 
@@ -13,6 +14,8 @@ async function runSeeds(): Promise<void> {
         await seedWeightStandard(dataSource);
 
         await seedBreed(dataSource);
+
+        await seedLightProgramStage(dataSource);
 
         console.log("Seeds executed successfully.");
     } catch (error) {
